@@ -28,10 +28,23 @@ goose up
 go build ./...
 ```
 
+### Run
+
+Start the database and apply migrations as above, then:
+
+```bash
+export ENGINE_DATABASE_URL="postgres://engine:<password>@127.0.0.1:5433/engine?sslmode=disable"
+go run ./cmd/engine
+```
+
+The server listens on 127.0.0.1:8080. Set ENGINE_ADDR to change the address.
+
 ### Test
 
 Run unit tests with race detection enabled:
 
 ```bash
-go test -race ./...
+go test -race -count=1 ./...
 ```
+
+Tests with a database need ENGINE_DATABASE_URL. The contract test needs CONTRACTS_DIR: an absolute path to a checkout of interline-contracts. Without these variables the tests are skipped locally.

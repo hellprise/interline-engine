@@ -28,9 +28,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: hellprise/interline-contracts
+          ref: a36b0319dd5ca202fe0ddc8da7c942d07534004c
+          path: contracts
       - uses: actions/setup-go@v7
         with:
           go-version-file: "go.mod"
           cache: true
       - name: Run tests
-        run: go test -v -race ./...
+        run: go test -v -race -count=1 ./...
+        env:
+          CONTRACTS_DIR: ${{ github.workspace }}/contracts
