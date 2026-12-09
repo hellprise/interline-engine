@@ -38,7 +38,6 @@ func specValidator(t *testing.T) validator.Validator {
 		}
 
 		t.Skip("CONTRACTS_DIR is not set: point it to a checkout of interline-contracts")
-
 	}
 
 	spec, err := os.ReadFile(filepath.Join(dir, "openapi", "engine.yaml"))

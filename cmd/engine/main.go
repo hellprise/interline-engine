@@ -30,7 +30,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer) error {
 
 	dsn := getenv("ENGINE_DATABASE_URL")
 	if dsn == "" {
-		return fmt.Errorf("ENGINE_DATABASE_URL is not set")
+		return errors.New("ENGINE_DATABASE_URL is not set")
 	}
 
 	pool, err := pgxpool.New(ctx, dsn)
@@ -39,7 +39,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer) error {
 	}
 	defer pool.Close()
 
-	pingCtx, pingCtxCancel := context.WithTimeout(ctx, time.Second*5)
+	pingCtx, pingCtxCancel := context.WithTimeout(ctx, 5*time.Second)
 	defer pingCtxCancel()
 	// Ping before Listen as pgxpool.New is lazy, so we need to check the database before opening the port
 	if err := pool.Ping(pingCtx); err != nil {
@@ -86,6 +86,7 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener) error {
 	case <-ctx.Done():
 	}
 
+	// ctx is already canceled on shutdown; Shutdown needs a live context with its own deadline.
 	stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(stopCtx); err != nil {

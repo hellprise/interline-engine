@@ -37,7 +37,7 @@ export ENGINE_DATABASE_URL="postgres://engine:<password>@127.0.0.1:5433/engine?s
 go run ./cmd/engine
 ```
 
-The server listens on 127.0.0.1:8080. Set ENGINE_ADDR to change the address.
+The server listens on `127.0.0.1:8080`. Set `ENGINE_ADDR` to change the address.
 
 ### Test
 
@@ -47,4 +47,4 @@ Run unit tests with race detection enabled:
 go test -race -count=1 ./...
 ```
 
-Tests with a database need ENGINE_DATABASE_URL. The contract test needs CONTRACTS_DIR: an absolute path to a checkout of interline-contracts. Without these variables the tests are skipped locally.
+Tests with a database need `ENGINE_DATABASE_URL`. The contract test needs `CONTRACTS_DIR`: an absolute path to a checkout of `interline-contracts`. Without these variables the tests are skipped locally.
