@@ -17,6 +17,7 @@ import (
 // change only with spec: so core and engine check key in the same way.
 var flightKeyPattern = regexp.MustCompile(`^[A-Z0-9]{2}-[1-9][0-9]{0,3}-[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$`)
 
+// Must stay below core's 2s timeout (ENGINE_TIMEOUT_MS) so 504 returns before core times out.
 const repoTimeout = time.Second
 
 type api struct {
