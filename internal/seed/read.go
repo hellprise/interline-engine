@@ -12,6 +12,7 @@ import (
 
 var flightsHeader = []string{"flight_key", "airline_code", "flight_number", "dep_airport", "arr_airport", "dep_time_utc", "arr_time_utc"}
 
+// ReadFlights reads flights from a CSV reader and fails on the first invalid row with its line number.
 func ReadFlights(r io.Reader) ([]Flight, error) {
 	cr := csv.NewReader(r)
 	header, err := cr.Read()
@@ -58,7 +59,7 @@ func parseFlight(rec []string) (Flight, error) {
 	}
 
 	if !arr.After(dep) {
-		return Flight{}, fmt.Errorf("arr_time_utc %s is not after dep_time_utc %s", arr, dep)
+		return Flight{}, fmt.Errorf("arr_time_utc %s is not after dep_time_utc %s", rec[6], rec[5])
 	}
 
 	f := Flight{
@@ -70,7 +71,7 @@ func parseFlight(rec []string) (Flight, error) {
 		Arr:     rec[4],
 	}
 	// Flight doesn't have a Key field, so Key() creates it from airline, flight_number and departure date.
-	// Check that flight saves into db with the same key as in the CSV file from core
+	// Verify that the flight is saved with the same key as in the CSV file and expected by core.
 	if f.Key() != rec[0] {
 		return Flight{}, fmt.Errorf("flight_key %q, but the other columns give %q", rec[0], f.Key())
 	}

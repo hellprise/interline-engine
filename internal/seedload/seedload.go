@@ -13,12 +13,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// Result describes the outcome of Load.
 type Result struct {
 	Flights int
 	Cabins  int
 	Skipped bool
 }
 
+// Cabins derives deterministic initial seat capacities from the flight number.
 func Cabins(f seed.Flight) []inventory.CabinSeats {
 	return []inventory.CabinSeats{
 		{Cabin: "business", Total: 8 + f.Number%17},
@@ -29,6 +31,7 @@ func Cabins(f seed.Flight) []inventory.CabinSeats {
 var flightsColumns = []string{"flight_key", "airline_code", "flight_number", "dep_airport", "arr_airport", "dep_time", "arr_time"}
 var cabinsColumns = []string{"flight_key", "cabin", "seats_total"}
 
+// Load reads flights.csv from dir and copies flights and cabins in one transaction.
 func Load(ctx context.Context, pool *pgxpool.Pool, dir string) (Result, error) {
 	file, err := os.Open(filepath.Join(dir, "flights.csv"))
 	if err != nil {
