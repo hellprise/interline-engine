@@ -47,7 +47,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer) error {
 		return fmt.Errorf("ping pool: %w", err)
 	}
 
-	// Seed loads before Listen as port opens when flights are already in db and core won't get 404 on each flight from seed.
+	// Load seed before Listen so flights are already in the DB when the port opens and core gets no 404.
 	if dir := getenv("ENGINE_SEED_DIR"); dir != "" {
 		if err := loadSeed(ctx, pool, dir, out); err != nil {
 			return err
