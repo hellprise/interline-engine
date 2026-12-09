@@ -39,6 +39,15 @@ go run ./cmd/engine
 
 The server listens on `127.0.0.1:8080`. Set `ENGINE_ADDR` to change the address.
 
+To load the seed schedule at startup, set the `ENGINE_SEED_DIR` variable to the path to the `seed` folder in the `interline-contracts` directory:
+
+```bash
+export ENGINE_SEED_DIR="$HOME/web/big-projects/interline/interline-contracts/seed"
+go run ./cmd/engine
+```
+
+The engine copies `flights.csv` into `flights` and gives every flight two cabins in `seat_inventory`: `business` and `economy`. The load runs once: if `flights` already has rows, the engine prints `seed: already loaded` and starts. Without `ENGINE_SEED_DIR` nothing is loaded.
+
 ### Test
 
 Run unit tests with race detection enabled:

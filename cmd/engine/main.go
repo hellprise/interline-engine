@@ -14,6 +14,7 @@ import (
 
 	"github.com/hellprise/interline-engine/internal/inventory/httpapi"
 	"github.com/hellprise/interline-engine/internal/inventory/postgres"
+	"github.com/hellprise/interline-engine/internal/seedload"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -44,6 +45,13 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer) error {
 	// Ping before Listen as pgxpool.New is lazy, so we need to check the database before opening the port
 	if err := pool.Ping(pingCtx); err != nil {
 		return fmt.Errorf("ping pool: %w", err)
+	}
+
+	// Seed loads before Listen as port opens when flights are already in db and core won't get 404 on each flight from seed.
+	if dir := getenv("ENGINE_SEED_DIR"); dir != "" {
+		if err := loadSeed(ctx, pool, dir, out); err != nil {
+			return err
+		}
 	}
 
 	handler := httpapi.New(postgres.NewRepository(pool))
@@ -96,4 +104,20 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener) error {
 		return fmt.Errorf("serve: %w", err)
 	}
 	return nil
+}
+
+func loadSeed(ctx context.Context, pool *pgxpool.Pool, dir string, out io.Writer) error {
+	r, err := seedload.Load(ctx, pool, dir)
+	if err != nil {
+		return fmt.Errorf("seed: %w", err)
+	}
+
+	line := fmt.Sprintf("seed: %d flights, %d cabins\n", r.Flights, r.Cabins)
+
+	if r.Skipped {
+		line = "seed: already loaded\n"
+	}
+
+	_, err = io.WriteString(out, line)
+	return err
 }
