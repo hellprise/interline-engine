@@ -41,3 +41,11 @@ jobs:
         run: go test -v -race -count=1 ./...
         env:
           CONTRACTS_DIR: ${{ github.workspace }}/contracts
+
+  image:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: docker build -t interline-engine:ci .
