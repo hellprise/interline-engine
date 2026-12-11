@@ -32,13 +32,13 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer) error {
 
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
-		return fmt.Errorf("sql: %w", err)
+		return fmt.Errorf("open: %w", err)
 	}
 	defer func() { _ = db.Close() }()
 
 	timeoutCtx, cancel := context.WithTimeout(ctx, pingTimeout)
 	defer cancel()
-	// There is a ping method to check if database connections is OK and to prevent ivalid program work below.
+	// sql.Open is lazy, so PingContext fails fast on bad credentials or an unreachable DB within pingTimeout before goose runs.
 	if err := db.PingContext(timeoutCtx); err != nil {
 		return fmt.Errorf("ping: %w", err)
 	}
@@ -54,7 +54,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer) error {
 	}
 
 	if _, err = fmt.Fprintf(out, "migrations: %d applied\n", len(applied)); err != nil {
-		return fmt.Errorf("concatenate: %w", err)
+		return fmt.Errorf("write output: %w", err)
 	}
 
 	return nil
