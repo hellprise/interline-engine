@@ -15,5 +15,28 @@ services:
       timeout: 3s
       retries: 15
 
+  migrate:
+    build: .
+    command: ["migrate"]
+    environment:
+      ENGINE_DATABASE_URL: "postgres://engine:${GOOSE_DB_PASSWORD}@engine-db:5432/engine?sslmode=disable"
+    depends_on:
+      engine-db:
+        condition: service_healthy
+
+  engine:
+    build: .
+    environment:
+      ENGINE_DATABASE_URL: "postgres://engine:${GOOSE_DB_PASSWORD}@engine-db:5432/engine?sslmode=disable"
+      ENGINE_ADDR: ":8080"
+      ENGINE_SEED_DIR: /seed
+    volumes:
+      - "${CONTRACTS_DIR:-../interline-contracts}/seed:/seed:ro"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   engine-db-data:
