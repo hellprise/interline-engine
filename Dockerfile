@@ -1,5 +1,5 @@
 # Build stage: the Go toolchain compiles both programs.
-FROM golang:1.27.4-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 # Modules first: this layer stays cached until go.mod or go.sum change.
 COPY go.mod go.sum ./
