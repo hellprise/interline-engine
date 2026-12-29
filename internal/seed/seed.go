@@ -28,21 +28,21 @@ var defaultAirlines = []Airline{
 
 var defaultAirports = []Airport{
 	// First 3 airports act as hubs:
-	{IATA: "PRG", Name: "Prague Vaclav Havel", Country: "CZ"},
-	{IATA: "FRA", Name: "Frankfurt Airport", Country: "DE"},
-	{IATA: "VIE", Name: "Vienna International", Country: "AT"},
+	{IATA: "PRG", Name: "Prague Vaclav Havel", Country: "CZ", City: "Prague", TZ: "Europe/Prague"},
+	{IATA: "FRA", Name: "Frankfurt Airport", Country: "DE", City: "Frankfurt", TZ: "Europe/Berlin"},
+	{IATA: "VIE", Name: "Vienna International", Country: "AT", City: "Vienna", TZ: "Europe/Vienna"},
 	// Remaining 11 airports act as spokes:
-	{IATA: "MUC", Name: "Munich Airport", Country: "DE"},
-	{IATA: "ZRH", Name: "Zurich Airport", Country: "CH"},
-	{IATA: "AMS", Name: "Amsterdam Schiphol", Country: "NL"},
-	{IATA: "CDG", Name: "Paris Charles de Gaulle", Country: "FR"},
-	{IATA: "LHR", Name: "London Heathrow", Country: "GB"},
-	{IATA: "MAD", Name: "Madrid Barajas", Country: "ES"},
-	{IATA: "BCN", Name: "Barcelona El Prat", Country: "ES"},
-	{IATA: "LIS", Name: "Lisbon, Humberto Delgado", Country: "PT"},
-	{IATA: "FCO", Name: "Rome Fiumicino", Country: "IT"},
-	{IATA: "WAW", Name: "Warsaw Chopin", Country: "PL"},
-	{IATA: "CPH", Name: "Copenhagen Airport", Country: "DK"},
+	{IATA: "MUC", Name: "Munich Airport", Country: "DE", City: "Munich", TZ: "Europe/Berlin"},
+	{IATA: "ZRH", Name: "Zurich Airport", Country: "CH", City: "Zurich", TZ: "Europe/Zurich"},
+	{IATA: "AMS", Name: "Amsterdam Schiphol", Country: "NL", City: "Amsterdam", TZ: "Europe/Amsterdam"},
+	{IATA: "CDG", Name: "Paris Charles de Gaulle", Country: "FR", City: "Paris", TZ: "Europe/Paris"},
+	{IATA: "LHR", Name: "London Heathrow", Country: "GB", City: "London", TZ: "Europe/London"},
+	{IATA: "MAD", Name: "Madrid Barajas", Country: "ES", City: "Madrid", TZ: "Europe/Madrid"},
+	{IATA: "BCN", Name: "Barcelona El Prat", Country: "ES", City: "Barcelona", TZ: "Europe/Madrid"},
+	{IATA: "LIS", Name: "Lisbon, Humberto Delgado", Country: "PT", City: "Lisbon", TZ: "Europe/Lisbon"},
+	{IATA: "FCO", Name: "Rome Fiumicino", Country: "IT", City: "Rome", TZ: "Europe/Rome"},
+	{IATA: "WAW", Name: "Warsaw Chopin", Country: "PL", City: "Warsaw", TZ: "Europe/Warsaw"},
+	{IATA: "CPH", Name: "Copenhagen Airport", Country: "DK", City: "Copenhagen", TZ: "Europe/Copenhagen"},
 }
 
 // Number of repetitions per (hub, spoke) pair per day; each repetition generates both a morning and an afternoon wave (33 * 2 * 2 = 132 flights/day).
@@ -54,8 +54,8 @@ type Config struct {
 	Days  int
 }
 
-type Airline struct{ Code, Name string }          // fictional
-type Airport struct{ IATA, Name, Country string } // real IATA code, ISO country
+type Airline struct{ Code, Name string }                    // fictional
+type Airport struct{ IATA, Name, Country, City, TZ string } // real IATA code, ISO country
 
 type Flight struct {
 	DepTime, ArrTime  time.Time // UTC
@@ -214,9 +214,9 @@ func airlineRows(dir string, airlines []Airline) error {
 
 func airportRows(dir string, airports []Airport) error {
 	rows := generateRows(
-		[]string{"iata", "name", "country"},
+		[]string{"iata", "name", "country", "city", "tz"},
 		airports,
-		func(a Airport) []string { return []string{a.IATA, a.Name, a.Country} },
+		func(a Airport) []string { return []string{a.IATA, a.Name, a.Country, a.City, a.TZ} },
 	)
 
 	if err := writeCSVFile(filepath.Join(dir, "airports.csv"), rows); err != nil {

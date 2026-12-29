@@ -59,7 +59,7 @@ docker compose up -d --build --wait
 `--wait` returns once the engine container is running. The engine then loads the seed and opens the port. When `docker compose logs engine` shows `listening on [::]:8080`, it answers:
 
 ```bash
-curl -i http://127.0.0.1:8080/v1/flights/V8-220-2026-11-02/availability
+curl -i http://127.0.0.1:8080/v1/flights/V8-220-2026-12-21/availability
 ```
 
 The services start in order: `engine-db`, then `migrate`, which applies the migrations and exits, then `engine`. The engine loads the seed from `../interline-contracts/seed`. Set `CONTRACTS_DIR` to use another checkout of `interline-contracts`.

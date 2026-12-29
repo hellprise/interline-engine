@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -131,6 +132,39 @@ func TestAcceptanceAirports(t *testing.T) {
 	}
 }
 
+// airportTZ lists the real IANA time zones of the seed airports.
+var airportTZ = map[string]string{
+	"PRG": "Europe/Prague",
+	"FRA": "Europe/Berlin",
+	"VIE": "Europe/Vienna",
+	"MUC": "Europe/Berlin",
+	"ZRH": "Europe/Zurich",
+	"AMS": "Europe/Amsterdam",
+	"CDG": "Europe/Paris",
+	"LHR": "Europe/London",
+	"MAD": "Europe/Madrid",
+	"BCN": "Europe/Madrid",
+	"LIS": "Europe/Lisbon",
+	"FCO": "Europe/Rome",
+	"WAW": "Europe/Warsaw",
+	"CPH": "Europe/Copenhagen",
+}
+
+func TestAcceptanceAirportCityTZ(t *testing.T) {
+	for _, a := range generate(t, 42, 1).Airports {
+		if a.City == "" {
+			t.Errorf("%s: City is empty", a.IATA)
+		}
+		if _, err := time.LoadLocation(a.TZ); err != nil || !strings.Contains(a.TZ, "/") {
+			t.Errorf("%s: TZ = %q, want an IANA time zone like Europe/Prague", a.IATA, a.TZ)
+			continue
+		}
+		if want, ok := airportTZ[a.IATA]; ok && a.TZ != want {
+			t.Errorf("%s: TZ = %q, want %q", a.IATA, a.TZ, want)
+		}
+	}
+}
+
 func TestAcceptanceFlights(t *testing.T) {
 	const days = 7
 	d := generate(t, 42, days)
@@ -244,7 +278,7 @@ func TestAcceptanceWriteCSV(t *testing.T) {
 		rows   int
 	}{
 		{"airlines.csv", []string{"code", "name"}, len(d.Airlines)},
-		{"airports.csv", []string{"iata", "name", "country"}, len(d.Airports)},
+		{"airports.csv", []string{"iata", "name", "country", "city", "tz"}, len(d.Airports)},
 		{"flights.csv", []string{"flight_key", "airline_code", "flight_number", "dep_airport", "arr_airport", "dep_time_utc", "arr_time_utc"}, len(d.Flights)},
 	} {
 		rows := readCSV(t, filepath.Join(dir, tc.file))
@@ -253,6 +287,13 @@ func TestAcceptanceWriteCSV(t *testing.T) {
 		}
 		if got := len(rows) - 1; got != tc.rows {
 			t.Errorf("%s has %d data rows, want %d", tc.file, got, tc.rows)
+		}
+	}
+
+	for i, row := range readCSV(t, filepath.Join(dir, "airports.csv"))[1:] {
+		a := d.Airports[i]
+		if want := []string{a.IATA, a.Name, a.Country, a.City, a.TZ}; !slices.Equal(row, want) {
+			t.Errorf("airports.csv row %d = %q, want %q", i+1, row, want)
 		}
 	}
 
