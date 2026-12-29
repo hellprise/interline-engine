@@ -2,6 +2,8 @@ module github.com/hellprise/interline-engine
 
 go 1.27.1
 
+toolchain go1.27.5
+
 require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/pb33f/libopenapi v0.41.8
