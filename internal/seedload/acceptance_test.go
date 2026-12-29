@@ -359,9 +359,14 @@ func TestAcceptanceLoadRealSeed(t *testing.T) {
 	}
 	t.Logf("seed: %d рейсов и %d мест за %s", res.Flights, res.Cabins, time.Since(start).Round(time.Millisecond))
 
-	got, err := postgres.NewRepository(pool).FlightSeats(ctx, "V8-220-2026-11-02")
-	want := []inventory.CabinSeats{{Cabin: "business", Total: 24}, {Cabin: "economy", Total: 157}}
-	if err != nil || !reflect.DeepEqual(got, want) {
-		t.Errorf("FlightSeats(V8-220-2026-11-02) = %+v, %v, want %+v", got, err, want)
+	// Рейс — первый из файла: сид пересобирают на новые даты, поэтому ключ здесь не записан.
+	flights, err := seed.ReadFlights(bytes.NewReader(raw))
+	if err != nil || len(flights) == 0 {
+		t.Fatalf("прочитать flights.csv: %v, рейсов %d", err, len(flights))
+	}
+	first := flights[0]
+	got, err := postgres.NewRepository(pool).FlightSeats(ctx, first.Key())
+	if want := seedload.Cabins(first); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("FlightSeats(%s) = %+v, %v, want %+v", first.Key(), got, err, want)
 	}
 }
